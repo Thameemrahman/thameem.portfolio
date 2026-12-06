@@ -1,0 +1,7 @@
+# workspace artifacts — not part of the site
+.freebuff/
+.cloud-attachments/
+*.png
+Thameem Hussain Rahman _ AI Engineer _ Generative AI & Machine Learning.html
+.DS_Store
+Thumbs.db
