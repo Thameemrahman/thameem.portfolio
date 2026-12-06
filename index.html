@@ -478,7 +478,6 @@ footer{background:var(--dark);color:#fff;border-top:1px solid #ffffff22;padding:
   <label for="fmsg">Message<textarea id="fmsg" name="message" rows="4"></textarea><span class="er"></span></label>
   <div class="bt" style="margin-top:6px">
    <button class="btn w p" type="submit" id="fsend">Send message <i>→</i></button>
-   <button class="btn w" type="button" id="fcopy">Copy Email <span style="font-weight:500">(thameemr8@gmail.com)</span></button>
   </div>
   <span id="ok" role="status" aria-live="polite" class="or"></span>
  </form>
@@ -486,7 +485,7 @@ footer{background:var(--dark);color:#fff;border-top:1px solid #ffffff22;padding:
 </main>
 
 <footer><div class="wrap"><div class="ft">
- <div><h3>THAMEEM HUSSAIN RAHMAN</h3><span class="or" style="font:700 13px var(--f1)">AI ENGINEER</span></div>
+ <div><h3>THAMEEM HUSSAIN RAHMAN</h3><span class="or" style="font:700 13px var(--f1)">GENERATIVE AI ENGINEER</span></div>
  <nav aria-label="Footer"><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#journey">Experience</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
 </div><div class="cp">© 2026 Thameem Hussain Rahman. All rights reserved.</div></div></footer>
 
@@ -551,29 +550,23 @@ addEventListener('scroll',sc,{passive:true});sc();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.rv,.it,.stk span').forEach((e,i)=>{if(!e.classList.contains('rv')){e.classList.add('rv');e.style.transitionDelay=(i%6)*70+'ms'}io.observe(e)});
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),4200)}
-// copy email
-async function copyEmail(){try{await navigator.clipboard.writeText(EMAIL);toast('Email copied: '+EMAIL)}catch(_){const ta=document.createElement('textarea');ta.value=EMAIL;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Email copied: '+EMAIL)}catch(__){toast('Copy failed — email: '+EMAIL)}document.body.removeChild(ta)}}
-$('#fcopy').addEventListener('click',copyEmail);
 // certification filters
 const ft=document.querySelectorAll('.cf button'),cc=document.querySelectorAll('.cert>div');
 ft.forEach(b=>b.addEventListener('click',()=>{ft.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cc.forEach(c=>{c.hidden=!(b.dataset.f==='all'||c.dataset.g===b.dataset.f)})}));
-// contact form → Web3Forms
-const WEB3FORMS_KEY='YOUR_WEB3FORMS_ACCESS_KEY';
+// contact form → Gmail compose (opens instantly in a new tab)
 const fm=$('#fm');
-fm.addEventListener('submit',async e=>{
+fm.addEventListener('submit',e=>{
  e.preventDefault();
  let ok=true;
- [['#fn',v=>v.trim().length>1,'Enter your name.'],['#fe',v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v),'Enter a valid email address.'],['#fmsg',v=>v.trim().length>9,'Write at least 10 characters.']].forEach(([s,t,m])=>{const i=$(s),g=t(i.value);i.nextElementSibling.textContent=g?'':m;i.setAttribute('aria-invalid',String(!g));if(!g)ok=false});
- if(!ok){$('#ok').textContent='Please fix the highlighted fields.';return}
- if(WEB3FORMS_KEY.startsWith('YOUR_')){$('#ok').textContent='Form endpoint not configured yet — use “Copy Email” to reach me directly.';toast('Add your Web3Forms access key to enable sending.');return}
- const btn=$('#fsend');btn.disabled=true;const label=btn.innerHTML;btn.innerHTML='Sending…';
- try{
-  const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:WEB3FORMS_KEY,name:$('#fn').value.trim(),email:$('#fe').value.trim(),message:$('#fmsg').value.trim(),subject:'Portfolio enquiry from '+$('#fn').value.trim()})});
-  const data=await res.json();
-  if(!res.ok||!data.success)throw new Error(data.message||'Submission failed');
-  fm.reset();$('#ok').textContent='Message sent — I’ll reply as soon as I can.';toast('Message sent. Thank you!');
- }catch(err){$('#ok').textContent='Could not send right now. Use “Copy Email” or email thameemr8@gmail.com directly.';toast('Send failed — email: '+EMAIL)}
- finally{btn.disabled=false;btn.innerHTML=label}
+ [['#fn',v=>v.trim().length>0,'Enter your name.'],['#fe',v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()),'Enter a valid email address.'],['#fmsg',v=>v.trim().length>0,'Write a message.']].forEach(([s,t,m])=>{const i=$(s),g=t(i.value);i.nextElementSibling.textContent=g?'':m;i.setAttribute('aria-invalid',String(!g));if(!g)ok=false});
+ if(!ok){$('#ok').textContent='Please fill in every field before sending.';return}
+ const name=$('#fn').value.trim(),email=$('#fe').value.trim(),message=$('#fmsg').value.trim();
+ const body='Name: '+name+'\nEmail: '+email+'\n\nMessage:\n'+message;
+ const href='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(EMAIL)+'&su='+encodeURIComponent('Portfolio Inquiry from '+name)+'&body='+encodeURIComponent(body);
+ $('#ok').textContent='Opening Gmail with this message…';
+ const w=window.open(href,'_blank');
+ if(w){try{w.opener=null}catch(e){}}
+ else location.href=href;
 });
 </script>
 </body></html>
